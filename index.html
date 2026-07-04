@@ -1,0 +1,2075 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriCole - MVP Concesionario Escolar</title>
+    <!-- Tailwind CSS para el estilizado moderno -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome para iconografía intuitiva y rápida -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts: Inter para óptima legibilidad corporativa -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Personalización de scrollbar para mantener la UI limpia */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Efecto de marco ovalado para la cámara de onboarding */
+        .camera-overlay {
+            border: 4px dashed #f97316;
+            border-radius: 50% / 60%;
+            box-shadow: 0 0 0 9999px rgba(15, 23, 42, 0.75);
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-800 min-h-screen flex flex-col overflow-x-hidden">
+
+    <header class="bg-slate-950 border-b border-slate-800 text-white px-6 py-4 flex flex-col md:flex-row justify-between items-center gap-4 shrink-0 z-50">
+        <div class="flex items-center gap-3">
+            <div class="bg-orange-500 text-white p-2.5 rounded-xl flex items-center justify-center shadow-lg shadow-orange-500/20">
+                <i class="fa-solid fa-utensils text-xl"></i>
+            </div>
+            <div>
+                <h1 class="font-extrabold text-lg tracking-tight flex items-center gap-2">
+                    NutriCole <span class="bg-orange-500/10 text-orange-400 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border border-orange-500/20">MVP Interactivo</span>
+                </h1>
+                <p class="text-xs text-slate-400">Plataforma Inteligente de Alimentación Escolar (450 alumnos)</p>
+            </div>
+        </div>
+        
+        <!-- Toggle de Perspectiva (Espacio de Trabajo Multipersona) -->
+        <div class="flex bg-slate-900 p-1 rounded-xl border border-slate-800 w-full md:w-auto max-w-lg">
+            <button onclick="switchView('padre')" id="btn-view-padre" class="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all duration-300 bg-orange-500 text-white shadow-md shadow-orange-500/10">
+                <i class="fa-solid fa-mobile-screen-button"></i>
+                <span>📱 Vista Padre (Mobile)</span>
+            </button>
+            <button onclick="switchView('staff')" id="btn-view-staff" class="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all duration-300 text-slate-400 hover:text-white">
+                <i class="fa-solid fa-tablet-screen-button"></i>
+                <span>📟 Vista Personal (Tablet 10")</span>
+            </button>
+            <button onclick="switchView('admin')" id="btn-view-admin" class="flex-1 md:flex-none flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold transition-all duration-300 text-slate-400 hover:text-white">
+                <i class="fa-solid fa-desktop"></i>
+                <span>🖥️ Vista Admin (PC)</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Notificaciones flotantes globales del simulador (Para mostrar efectos de base de datos) -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 max-w-sm"></div>
+
+    <main class="flex-1 p-4 md:p-8 flex items-center justify-center bg-slate-950/40 relative">
+        <!-- Fondo Decorativo -->
+        <div class="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_-20%,rgba(120,119,198,0.1),rgba(255,255,255,0))] pointer-events-none"></div>
+
+        <!-- ========================================================================================= -->
+        <!-- 1. VISTA PADRE DE FAMILIA (PPFF) - MAQUETA IPHONE MÓVIL                                   -->
+        <!-- ========================================================================================= -->
+        <div id="view-padre" class="view-pane w-full max-w-md mx-auto transition-all duration-500">
+            <!-- Dispositivo Móvil Ficticio -->
+            <div class="bg-slate-900 rounded-[50px] p-4 shadow-2xl border-4 border-slate-800 relative ring-1 ring-white/10">
+                <!-- Isla Dinámica / Cámara Frontal Decorativa -->
+                <div class="absolute top-6 left-1/2 -translate-x-1/2 w-32 h-6 bg-slate-950 rounded-full z-20 flex items-center justify-center">
+                    <span class="w-2.5 h-2.5 rounded-full bg-slate-800 mr-2 border border-slate-700/50"></span>
+                    <span class="w-1.5 h-1.5 rounded-full bg-blue-900"></span>
+                </div>
+                
+                <!-- Pantalla del celular -->
+                <div class="bg-slate-100 rounded-[40px] overflow-hidden min-h-[720px] max-h-[800px] flex flex-col relative text-slate-900 border border-slate-950/20">
+                    
+                    <!-- Barra de Estado Móvil -->
+                    <div class="bg-slate-900 text-white px-8 pt-3 pb-1 flex justify-between items-center text-[11px] font-semibold shrink-0">
+                        <span>9:41 AM</span>
+                        <div class="flex items-center gap-1.5">
+                            <i class="fa-solid fa-signal"></i>
+                            <i class="fa-solid fa-wifi"></i>
+                            <i class="fa-solid fa-battery-three-quarters"></i>
+                        </div>
+                    </div>
+
+                    <!-- Cabecera de la App del Padre -->
+                    <div class="bg-slate-950 text-white px-5 py-4 flex justify-between items-center shrink-0">
+                        <div class="flex items-center gap-2">
+                            <div class="bg-orange-500 text-white p-1.5 rounded-lg">
+                                <i class="fa-solid fa-utensils text-xs"></i>
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-sm leading-tight">NutriCole Padres</h3>
+                                <p class="text-[10px] text-slate-400">Colegio San Agustín</p>
+                            </div>
+                        </div>
+                        <!-- Selector de Hora Simulada para pruebas -->
+                        <div class="bg-slate-900 border border-slate-800 rounded-lg px-2 py-1 flex items-center gap-1.5">
+                            <span class="text-[9px] text-slate-400 font-medium">Hora:</span>
+                            <select id="simulated-time" onchange="toggleSimulatedTime()" class="bg-transparent text-white text-[9px] font-bold focus:outline-none cursor-pointer">
+                                <option value="before" class="bg-slate-900">6:30 AM (Abierto)</option>
+                                <option value="after" class="bg-slate-900">8:30 AM (Cerrado)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Contenedor de Flujo Onboarding Obligatorio (Si no está completado) -->
+                    <div id="parent-onboarding" class="absolute inset-0 bg-slate-950/95 z-40 p-6 flex flex-col justify-between text-white transition-all duration-300">
+                        <div class="flex flex-col gap-4 mt-4">
+                            <div class="text-center">
+                                <div class="bg-orange-500/10 text-orange-400 border border-orange-500/20 w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                                    <i class="fa-solid fa-shield-halved text-2xl animate-pulse"></i>
+                                </div>
+                                <h4 class="font-extrabold text-lg">Onboarding Obligatorio</h4>
+                                <p class="text-xs text-slate-400 mt-1">Antes de usar el servicio, debemos registrar a su menor hijo de conformidad con las políticas del colegio.</p>
+                            </div>
+
+                            <!-- Consentimiento Ley 29733 -->
+                            <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl text-xs space-y-3">
+                                <div class="flex items-start gap-2">
+                                    <input type="checkbox" id="chk-ley" class="mt-1 accent-orange-500 rounded cursor-pointer">
+                                    <label for="chk-ley" class="text-slate-300 leading-relaxed cursor-pointer">
+                                        Acepto los términos de <strong>Protección de Datos Personales (Ley N° 29733)</strong> del Perú para el registro fotográfico facial de mi hijo, utilizado exclusivamente para fines de validación en la tablet del comedor escolar.
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Captura Facial con Guía Ovalada -->
+                            <div class="bg-slate-900 border border-slate-800 p-4 rounded-xl flex flex-col items-center gap-3">
+                                <p class="text-xs font-semibold text-orange-400"><i class="fa-solid fa-camera mr-1"></i> Foto de Perfil del Alumno</p>
+                                
+                                <!-- Frame de Previsualización -->
+                                <div class="relative w-36 h-48 bg-black rounded-2xl overflow-hidden border border-slate-800 flex items-center justify-center">
+                                    <video id="webcam-feed" class="absolute inset-0 w-full h-full object-cover hidden" autoplay playsinline></video>
+                                    <canvas id="photo-canvas" class="absolute inset-0 w-full h-full object-cover hidden"></canvas>
+                                    
+                                    <!-- Foto de Marcador/Simulador por defecto -->
+                                    <img id="simulated-photo-placeholder" src="https://images.unsplash.com/photo-1544717305-2782549b5136?w=200&auto=format&fit=crop&q=80" alt="Simulación" class="absolute inset-0 w-full h-full object-cover opacity-80">
+                                    
+                                    <!-- Guía Ovalada de Centrado -->
+                                    <div class="absolute inset-x-4 inset-y-6 border-2 border-dashed border-orange-500 rounded-[50%/60%] pointer-events-none flex items-center justify-center">
+                                        <span class="text-[9px] bg-orange-500 text-white font-bold px-1.5 py-0.5 rounded uppercase tracking-wider shadow">Alinear Rostro</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex gap-2 w-full">
+                                    <button onclick="startWebcam()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white text-[10px] font-bold py-1.5 px-2 rounded-lg transition-colors flex items-center justify-center gap-1">
+                                        <i class="fa-solid fa-video"></i> Activar Cámara
+                                    </button>
+                                    <button id="btn-capture-photo" onclick="capturePhoto()" class="flex-1 bg-orange-500 hover:bg-orange-600 text-white text-[10px] font-bold py-1.5 px-2 rounded-lg transition-colors flex items-center justify-center gap-1">
+                                        <i class="fa-solid fa-circle-dot"></i> Capturar Foto
+                                    </button>
+                                </div>
+                                <span class="text-[9px] text-slate-500 text-center">Puedes usar tu webcam real o mantener la foto de simulación provista.</span>
+                            </div>
+                        </div>
+
+                        <button onclick="submitOnboarding()" class="w-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-bold py-3 px-4 rounded-xl text-xs transition-all shadow-lg shadow-orange-500/20 flex items-center justify-center gap-2 mt-4">
+                            <span>Completar Registro Escolar</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                    </div>
+
+                    <!-- Contenido Principal de la App del Padre (Desbloqueado tras Onboarding) -->
+                    <div id="parent-app-content" class="flex-1 overflow-y-auto px-4 py-4 space-y-4">
+                        
+                        <!-- Perfil del Alumno y Saldo Rápido -->
+                        <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-4 shadow-md relative overflow-hidden">
+                            <div class="absolute -right-6 -bottom-6 w-24 h-24 bg-orange-500/10 rounded-full blur-xl"></div>
+                            
+                            <div class="flex items-center gap-3">
+                                <div class="relative">
+                                    <img id="parent-student-photo" src="https://images.unsplash.com/photo-1544717305-2782549b5136?w=100&auto=format&fit=crop&q=80" alt="Alumno" class="w-12 h-12 rounded-full object-cover border-2 border-orange-500 shadow-sm">
+                                    <span class="absolute -bottom-1 -right-1 bg-green-500 w-3.5 h-3.5 rounded-full border-2 border-slate-900 flex items-center justify-center text-[8px] font-bold text-white"><i class="fa-solid fa-check"></i></span>
+                                </div>
+                                <div class="flex-1">
+                                    <h4 id="parent-student-name" class="font-bold text-sm tracking-tight">Mateo Retoaga</h4>
+                                    <p class="text-[10px] text-slate-400">Grado: 4to de Primaria (G4) • Aula 4A</p>
+                                </div>
+                            </div>
+
+                            <hr class="border-slate-800 my-3">
+
+                            <div class="flex justify-between items-end">
+                                <div>
+                                    <p class="text-[10px] text-slate-400 font-medium">Billetera Prepago</p>
+                                    <h3 id="parent-wallet-balance" class="text-2xl font-black text-orange-400 tracking-tight">S/ 45.00</h3>
+                                </div>
+                                <button onclick="openRechargeModal()" class="bg-orange-500 hover:bg-orange-600 text-white text-[11px] font-bold px-3 py-2 rounded-xl transition-all shadow-md shadow-orange-500/20 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-wallet"></i> Recargar
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Calendario Interactivo del Menú Semanal (Límite 7:00 AM) -->
+                        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+                            <div class="flex justify-between items-center mb-3">
+                                <h4 class="font-bold text-xs text-slate-900 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-calendar-days text-orange-500"></i> Almuerzos de la Semana
+                                </h4>
+                                <span id="time-badge" class="bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 text-[9px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
+                                    <i class="fa-solid fa-clock"></i> Pedidos Abiertos
+                                </span>
+                            </div>
+
+                            <p class="text-[10px] text-slate-500 leading-relaxed mb-3">
+                                Selecciona un día para programar el almuerzo escolar de tu hijo. Modificable hasta las <strong>7:00 AM</strong> de cada día.
+                            </p>
+
+                            <!-- Slider de Días Semanales -->
+                            <div class="grid grid-cols-5 gap-1.5 mb-4">
+                                <button onclick="selectMenuDay('Lunes')" id="day-Lunes" class="day-btn py-2 rounded-xl flex flex-col items-center justify-center transition-all border border-orange-500 bg-orange-500 text-white shadow-sm shadow-orange-500/10">
+                                    <span class="text-[9px] font-semibold uppercase opacity-85">Lun</span>
+                                    <span class="text-xs font-black">06</span>
+                                </button>
+                                <button onclick="selectMenuDay('Martes')" id="day-Martes" class="day-btn py-2 rounded-xl flex flex-col items-center justify-center transition-all bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700">
+                                    <span class="text-[9px] font-semibold uppercase opacity-75">Mar</span>
+                                    <span class="text-xs font-black">07</span>
+                                </button>
+                                <button onclick="selectMenuDay('Miercoles')" id="day-Miercoles" class="day-btn py-2 rounded-xl flex flex-col items-center justify-center transition-all bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700">
+                                    <span class="text-[9px] font-semibold uppercase opacity-75">Mie</span>
+                                    <span class="text-xs font-black">08</span>
+                                </button>
+                                <button onclick="selectMenuDay('Jueves')" id="day-Jueves" class="day-btn py-2 rounded-xl flex flex-col items-center justify-center transition-all bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700">
+                                    <span class="text-[9px] font-semibold uppercase opacity-75">Jue</span>
+                                    <span class="text-xs font-black">09</span>
+                                </button>
+                                <button onclick="selectMenuDay('Viernes')" id="day-Viernes" class="day-btn py-2 rounded-xl flex flex-col items-center justify-center transition-all bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-700">
+                                    <span class="text-[9px] font-semibold uppercase opacity-75">Vie</span>
+                                    <span class="text-xs font-black">10</span>
+                                </button>
+                            </div>
+
+                            <!-- Menú del Día Seleccionado -->
+                            <div class="bg-slate-50 border border-slate-150 p-3.5 rounded-xl">
+                                <div class="flex justify-between items-center mb-2.5">
+                                    <span id="selected-day-label" class="text-xs font-bold text-slate-900 uppercase tracking-wider">Menú Lunes</span>
+                                    <span class="text-[10px] font-extrabold text-orange-500 bg-orange-50 px-2 py-0.5 rounded border border-orange-100">S/ 12.00</span>
+                                </div>
+                                <div class="space-y-2 text-xs">
+                                    <div class="flex items-start gap-1.5">
+                                        <span class="text-orange-500 font-extrabold text-[10px] mt-0.5 bg-orange-50 px-1 rounded">Entrada</span>
+                                        <p id="menu-entrada" class="text-slate-700 font-medium">Sopa de Verduras Nutritiva</p>
+                                    </div>
+                                    <div class="flex items-start gap-1.5">
+                                        <span class="text-orange-500 font-extrabold text-[10px] mt-0.5 bg-orange-50 px-1 rounded">Principal</span>
+                                        <p id="menu-principal" class="text-slate-800 font-bold">Seco de Pollo con Arroz Orgánico</p>
+                                    </div>
+                                    <div class="flex items-start gap-1.5">
+                                        <span class="text-orange-500 font-extrabold text-[10px] mt-0.5 bg-orange-50 px-1 rounded">Postre</span>
+                                        <p id="menu-postre" class="text-slate-700 font-medium font-medium">Manzana fresca troceada</p>
+                                    </div>
+                                </div>
+
+                                <div class="mt-4">
+                                    <button id="btn-order-menu" onclick="toggleMenuOrder()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-extrabold py-2 px-3 rounded-xl text-xs transition-all flex items-center justify-center gap-1.5 shadow-sm shadow-slate-950/20">
+                                        <i class="fa-solid fa-circle-check"></i> Programar Almuerzo
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Restricciones de Kiosko y Presupuesto -->
+                        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+                            <h4 class="font-bold text-xs text-slate-900 flex items-center gap-1.5 mb-3">
+                                <i class="fa-solid fa-user-lock text-orange-500"></i> Restricciones de Recreo (Kiosko)
+                            </h4>
+                            
+                            <div class="space-y-3">
+                                <!-- Presupuesto Diario -->
+                                <div class="bg-slate-50 border border-slate-150 p-3 rounded-xl">
+                                    <div class="flex justify-between items-center mb-1.5">
+                                        <label class="text-xs font-semibold text-slate-700">Límite de Gasto Diario</label>
+                                        <span id="limit-val" class="text-xs font-black text-orange-600">S/ 10.00</span>
+                                    </div>
+                                    <input type="range" min="5" max="30" step="1" value="10" oninput="updateDailyLimit(this.value)" class="w-full accent-orange-500 cursor-pointer h-1.5 bg-slate-200 rounded-lg appearance-none">
+                                    <span class="text-[9px] text-slate-500 block mt-1">Límite diario para compras de kiosko/snacks en recreo.</span>
+                                </div>
+
+                                <!-- Productos Prohibidos -->
+                                <div class="space-y-2">
+                                    <p class="text-[11px] font-bold text-slate-700">Bloquear la venta de:</p>
+                                    
+                                    <div class="grid grid-cols-2 gap-2">
+                                        <label class="flex items-center gap-2 bg-slate-50 border border-slate-200 p-2.5 rounded-xl text-xs cursor-pointer select-none">
+                                            <input type="checkbox" id="restrict-Soda" onchange="toggleRestriction('Soda')" checked class="accent-orange-500 rounded cursor-pointer">
+                                            <span class="text-slate-700 font-medium">Gaseosas <i class="fa-solid fa-ban text-[10px] text-rose-500 ml-1"></i></span>
+                                        </label>
+                                        <label class="flex items-center gap-2 bg-slate-50 border border-slate-200 p-2.5 rounded-xl text-xs cursor-pointer select-none">
+                                            <input type="checkbox" id="restrict-Sweet" onchange="toggleRestriction('Sweet')" class="accent-orange-500 rounded cursor-pointer">
+                                            <span class="text-slate-700 font-medium">Postres dulces</span>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Historial de Consumo / Alertas en tiempo real -->
+                        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200">
+                            <div class="flex justify-between items-center mb-3">
+                                <h4 class="font-bold text-xs text-slate-900 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-bell text-orange-500"></i> Historial de Consumo Diario
+                                </h4>
+                                <span class="bg-orange-500/10 text-orange-600 border border-orange-500/20 text-[9px] font-bold px-2 py-0.5 rounded-full">
+                                    Hoy
+                                </span>
+                            </div>
+
+                            <div id="parent-alerts-list" class="space-y-3 max-h-48 overflow-y-auto">
+                                <!-- Las alertas se cargarán dinámicamente -->
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Modal de Recarga Virtual de Billetera (Yape/Efectivo) -->
+                    <div id="recharge-modal" class="absolute inset-0 bg-slate-950/90 z-50 p-6 flex flex-col justify-end hidden transition-all duration-300">
+                        <div class="bg-white rounded-3xl p-5 w-full space-y-4">
+                            <div class="flex justify-between items-center">
+                                <h4 class="font-extrabold text-sm text-slate-900 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-qrcode text-orange-500"></i> Recargar Billetera Digital
+                                </h4>
+                                <button onclick="closeRechargeModal()" class="text-slate-400 hover:text-slate-600 bg-slate-100 w-7 h-7 rounded-full flex items-center justify-center">
+                                    <i class="fa-solid fa-xmark text-sm"></i>
+                                </button>
+                            </div>
+
+                            <div class="text-center bg-slate-50 border border-slate-100 p-4 rounded-2xl flex flex-col items-center">
+                                <img src="https://placehold.co/120x120/1e3b8a/ffffff?text=YAPE+QR" alt="QR Yape" class="w-24 h-24 mb-2 rounded border border-slate-200 shadow-sm">
+                                <p class="text-[11px] text-slate-600">Escanee el QR o pague al número <strong>987 654 321</strong></p>
+                            </div>
+
+                            <div class="space-y-3 text-xs">
+                                <div>
+                                    <label class="block text-slate-700 font-bold mb-1">Monto de la Recarga (S/)</label>
+                                    <input type="number" id="recharge-amount" value="30" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-slate-800 font-extrabold focus:outline-none focus:border-orange-500">
+                                </div>
+                                
+                                <div>
+                                    <label class="block text-slate-700 font-bold mb-1">Subir Captura de Yape / Efectivo</label>
+                                    <input type="file" id="recharge-file" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 text-slate-500 text-[11px] focus:outline-none">
+                                    <span class="text-[9px] text-slate-400 block mt-1">El saldo se acreditará cuando el Super Admin apruebe la captura.</span>
+                                </div>
+                            </div>
+
+                            <button onclick="submitRecharge()" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-extrabold py-3 px-4 rounded-xl text-xs transition-all shadow-md shadow-orange-500/15 flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-cloud-arrow-up"></i> Enviar Captura de Pago
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Navegación Inferior Móvil -->
+                    <div class="bg-slate-950 text-slate-400 py-3 px-6 flex justify-around items-center border-t border-slate-900 shrink-0 text-xs">
+                        <div class="flex flex-col items-center gap-0.5 text-orange-500">
+                            <i class="fa-solid fa-house"></i>
+                            <span class="text-[8px] font-bold">Inicio</span>
+                        </div>
+                        <div class="flex flex-col items-center gap-0.5">
+                            <i class="fa-solid fa-calendar-alt"></i>
+                            <span class="text-[8px] font-bold">Menú</span>
+                        </div>
+                        <div class="flex flex-col items-center gap-0.5">
+                            <i class="fa-solid fa-user-shield"></i>
+                            <span class="text-[8px] font-bold">Seguridad</span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================================================= -->
+        <!-- 2. VISTA PERSONAL COMEDOR (Cajera/Cocina) - MAQUETA TABLET 10"                              -->
+        <!-- ========================================================================================= -->
+        <div id="view-staff" class="view-pane w-full max-w-5xl mx-auto hidden transition-all duration-500">
+            <!-- Dispositivo Tablet Ficticio -->
+            <div class="bg-slate-900 rounded-[36px] p-6 shadow-2xl border-4 border-slate-800 ring-1 ring-white/10 relative">
+                <!-- Botón de Home Físico o Indicador de Pantalla -->
+                <div class="absolute right-3 top-1/2 -translate-y-1/2 w-1.5 h-12 bg-slate-950 rounded-full"></div>
+                
+                <!-- Pantalla del Tablet -->
+                <div class="bg-slate-100 rounded-2xl overflow-hidden min-h-[580px] flex flex-col text-slate-900 relative border border-slate-950/20">
+                    
+                    <!-- Barra Superior de la Tablet -->
+                    <div class="bg-slate-950 text-white px-6 py-4 flex justify-between items-center shrink-0 border-b border-slate-800">
+                        <div class="flex items-center gap-2.5">
+                            <span class="bg-orange-500 text-white w-9 h-9 rounded-xl flex items-center justify-center font-black shadow-md"><i class="fa-solid fa-tablet-screen-button"></i></span>
+                            <div>
+                                <h3 class="font-extrabold text-sm">NutriCole Staff Terminal v1.4</h3>
+                                <p class="text-[10px] text-slate-400">Terminal Principal • Comedor Colegio San Agustín</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4 text-xs font-semibold">
+                            <div class="flex items-center gap-2 bg-slate-900 px-3.5 py-1.5 rounded-lg border border-slate-800">
+                                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                                <span class="text-emerald-400 text-[10px]">Cámara Facial Lista</span>
+                            </div>
+                            <div class="text-slate-400 text-[11px] font-medium flex items-center gap-1">
+                                <i class="fa-solid fa-user-circle"></i>
+                                <span>Operador: Comedor Central</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Menú de la Tablet (Submódulos) -->
+                    <div class="bg-slate-900 text-slate-400 px-6 py-2 flex gap-4 shrink-0 border-b border-slate-800 text-xs font-bold">
+                        <button onclick="switchStaffSubTab('delivery')" id="staff-tab-delivery" class="text-white border-b-2 border-orange-500 pb-1 flex items-center gap-1.5">
+                            <i class="fa-solid fa-clipboard-list"></i> Despacho en Aula (Kinder y G1)
+                        </button>
+                        <button onclick="switchStaffSubTab('line')" id="staff-tab-line" class="pb-1 hover:text-white flex items-center gap-1.5">
+                            <i class="fa-solid fa-users-viewfinder"></i> Línea de Comedor (G2 a G11)
+                        </button>
+                        <button onclick="switchStaffSubTab('pos')" id="staff-tab-pos" class="pb-1 hover:text-white flex items-center gap-1.5">
+                            <i class="fa-solid fa-cash-register"></i> POS Kiosko (Venta Recreo)
+                        </button>
+                    </div>
+
+                    <!-- Contenedores de Submódulos -->
+                    <div class="flex-1 p-5 overflow-y-auto">
+
+                        <!-- SUBMÓDULO 1: DESPACHO EN AULAS (KINDER Y G1) -->
+                        <div id="staff-delivery-view" class="space-y-4">
+                            <div class="bg-white border border-slate-200 p-4 rounded-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                                <div>
+                                    <h4 class="font-extrabold text-sm text-slate-900">Despacho de Almuerzos para Aulas Pequeñas</h4>
+                                    <p class="text-[11px] text-slate-500">Módulo de envío y despacho para Kinder y G1. Los alumnos reciben sus comidas en el aula.</p>
+                                </div>
+                                <div class="bg-slate-50 px-4 py-2 rounded-xl border border-slate-150 text-right">
+                                    <span class="text-[10px] font-bold text-slate-500 block uppercase">Almuerzos Totales Hoy (Aulas)</span>
+                                    <span id="classroom-total-badge" class="text-lg font-black text-slate-800">4 de 4</span>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <!-- Kinder A -->
+                                <div class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm flex flex-col">
+                                    <div class="bg-slate-950 text-white px-4 py-3 flex justify-between items-center shrink-0">
+                                        <h5 class="font-extrabold text-xs flex items-center gap-1.5">
+                                            <i class="fa-solid fa-graduation-cap text-orange-500"></i> Kinder A (Salón de 5 años)
+                                        </h5>
+                                        <span class="bg-orange-500/20 text-orange-400 text-[9px] font-bold px-2 py-0.5 rounded border border-orange-500/30">Total: 2 Almuerzos</span>
+                                    </div>
+                                    <div class="p-3 divide-y divide-slate-100 flex-1" id="list-KinderA">
+                                        <!-- Alumnos cargados por JS -->
+                                    </div>
+                                    <div class="p-3 bg-slate-50 border-t border-slate-100 mt-auto">
+                                        <button onclick="dispatchAula('Kinder A')" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-extrabold py-2 px-3 rounded-lg text-xs transition-colors flex items-center justify-center gap-1.5">
+                                            <i class="fa-solid fa-paper-plane"></i> Despachar y Notificar todo Kinder A
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- G1 Primaria -->
+                                <div class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm flex flex-col">
+                                    <div class="bg-slate-950 text-white px-4 py-3 flex justify-between items-center shrink-0">
+                                        <h5 class="font-extrabold text-xs flex items-center gap-1.5">
+                                            <i class="fa-solid fa-graduation-cap text-orange-500"></i> G1 - Primer Grado A
+                                        </h5>
+                                        <span class="bg-orange-500/20 text-orange-400 text-[9px] font-bold px-2 py-0.5 rounded border border-orange-500/30">Total: 2 Almuerzos</span>
+                                    </div>
+                                    <div class="p-3 divide-y divide-slate-100 flex-1" id="list-G1">
+                                        <!-- Alumnos cargados por JS -->
+                                    </div>
+                                    <div class="p-3 bg-slate-50 border-t border-slate-100 mt-auto">
+                                        <button onclick="dispatchAula('G1 A')" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-extrabold py-2 px-3 rounded-lg text-xs transition-colors flex items-center justify-center gap-1.5">
+                                            <i class="fa-solid fa-paper-plane"></i> Despachar y Notificar todo G1 A
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- SUBMÓDULO 2: LÍNEA DE COMEDOR (G2 A G11) -->
+                        <div id="staff-line-view" class="space-y-4 hidden">
+                            <div class="flex flex-col md:flex-row gap-4 items-center justify-between bg-white border border-slate-200 p-4 rounded-xl">
+                                <div>
+                                    <h4 class="font-extrabold text-sm text-slate-900">Validación Facial Rápida - Línea de Comedor</h4>
+                                    <p class="text-[11px] text-slate-500">Haz clic en la foto gigante del alumno que está en línea para confirmar la entrega del almuerzo de forma instantánea.</p>
+                                </div>
+
+                                <!-- Filtro de Turno Automático -->
+                                <div class="flex bg-slate-100 p-1 rounded-xl border border-slate-200 shrink-0">
+                                    <button onclick="filterShift(1)" id="btn-shift-1" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-slate-800 shadow-sm border border-slate-200/50">
+                                        Turno 1: G2-G5 (Pequeños)
+                                    </button>
+                                    <button onclick="filterShift(2)" id="btn-shift-2" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-500 transition-all hover:text-slate-700">
+                                        Turno 2: G6-G11 (Grandes)
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Barra de Búsqueda de Alumno -->
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                    <i class="fa-solid fa-magnifying-glass"></i>
+                                </span>
+                                <input type="text" id="line-search" oninput="renderCafeteriaLine()" placeholder="Buscar alumno por nombre, aula o grado..." class="w-full bg-white border border-slate-200 rounded-xl pl-9 pr-4 py-3 text-sm focus:outline-none focus:border-orange-500">
+                            </div>
+
+                            <!-- Cuadrícula con fotos Gigantes de Alumnos -->
+                            <div id="line-photos-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                                <!-- Cargado dinámicamente -->
+                            </div>
+                        </div>
+
+                        <!-- SUBMÓDULO 3: POS KIOSKO (VENTAS DE RECREO) -->
+                        <div id="staff-pos-view" class="hidden">
+                            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                                
+                                <!-- Izquierda: Grilla de Productos Rápidos (7 Cols) -->
+                                <div class="lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-4 flex flex-col space-y-4">
+                                    <h4 class="font-extrabold text-xs text-slate-900 border-b pb-2 flex items-center gap-1.5">
+                                        <i class="fa-solid fa-box text-orange-500"></i> Menú de Snacks Rápidos
+                                    </h4>
+                                    
+                                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" id="pos-products-grid">
+                                        <!-- Productos cargados por JS -->
+                                    </div>
+                                </div>
+
+                                <!-- Derecha: Control de Cobro y Alumno (5 Cols) -->
+                                <div class="lg:col-span-5 flex flex-col gap-4">
+                                    <!-- Buscador de Alumno POS -->
+                                    <div class="bg-slate-900 text-white rounded-2xl p-4 border border-slate-800 flex flex-col space-y-3">
+                                        <h4 class="font-extrabold text-xs flex items-center gap-1.5 text-orange-400">
+                                            <i class="fa-solid fa-user-check"></i> Identificar Alumno (Vendedor)
+                                        </h4>
+                                        
+                                        <div class="relative">
+                                            <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+                                                <i class="fa-solid fa-magnifying-glass"></i>
+                                            </span>
+                                            <input type="text" id="pos-student-search" oninput="searchStudentForPOS(this.value)" placeholder="Escriba nombre del alumno..." class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-4 py-2.5 text-xs text-white focus:outline-none focus:border-orange-500">
+                                            
+                                            <!-- Autocomplete Results Dropdown -->
+                                            <div id="pos-search-results" class="absolute w-full mt-1 bg-slate-950 border border-slate-800 rounded-xl shadow-2xl z-40 max-h-48 overflow-y-auto hidden">
+                                                <!-- Cargado por JS -->
+                                            </div>
+                                        </div>
+
+                                        <!-- Preview del Alumno Identificado con Alertas de Restricción -->
+                                        <div id="pos-student-profile" class="bg-slate-950 border border-slate-800 p-3 rounded-xl flex items-center gap-3">
+                                            <!-- Cargado dinámicamente cuando un alumno es elegido -->
+                                            <div class="text-center w-full py-4 text-slate-500 text-xs">
+                                                <i class="fa-solid fa-user-circle text-2xl mb-1 text-slate-600 block"></i> No hay alumno seleccionado
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Caja de Ticket de Cobro -->
+                                    <div class="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col space-y-3">
+                                        <h4 class="font-extrabold text-xs text-slate-900 border-b pb-2">Ticket de Compra</h4>
+                                        
+                                        <div id="pos-ticket-items" class="space-y-2 text-xs text-slate-700 min-h-[80px] max-h-[150px] overflow-y-auto">
+                                            <p class="text-slate-400 text-center py-6">Agregue productos para comenzar</p>
+                                        </div>
+
+                                        <div class="border-t pt-2 space-y-1">
+                                            <div class="flex justify-between text-xs text-slate-500 font-medium">
+                                                <span>Subtotal</span>
+                                                <span id="pos-subtotal">S/ 0.00</span>
+                                            </div>
+                                            <div class="flex justify-between text-sm text-slate-950 font-black">
+                                                <span>Total a Debitar</span>
+                                                <span id="pos-total" class="text-orange-600">S/ 0.00</span>
+                                            </div>
+                                        </div>
+
+                                        <button onclick="processPOSSale()" id="btn-confirm-sale" disabled class="w-full bg-slate-300 text-slate-500 font-extrabold py-3 px-4 rounded-xl text-xs transition-all flex items-center justify-center gap-1.5 cursor-not-allowed">
+                                            <i class="fa-solid fa-receipt"></i> Procesar Venta Prepago
+                                        </button>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================================================================= -->
+        <!-- 3. VISTA SUPER ADMIN (Dueño del Concesionario) - ESCRITORIO PC                            -->
+        <!-- ========================================================================================= -->
+        <div id="view-admin" class="view-pane w-full max-w-6xl mx-auto hidden transition-all duration-500">
+            <div class="bg-slate-900 text-white rounded-[32px] p-6 shadow-2xl border border-slate-800 flex flex-col md:flex-row gap-6 min-h-[600px]">
+                
+                <!-- Sidebar Lateral Izquierdo de Admin (Navegación del Módulo) -->
+                <div class="w-full md:w-56 shrink-0 flex flex-col gap-2">
+                    <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800 text-center">
+                        <span class="bg-orange-500/10 text-orange-400 border border-orange-500/20 text-[9px] font-bold px-2 py-0.5 rounded-full uppercase">Super Admin Portal</span>
+                        <h4 class="font-extrabold text-sm mt-1 leading-tight">Julio Cesar Ch.</h4>
+                        <p class="text-[10px] text-slate-500 mt-0.5">Gerente Concesionario</p>
+                    </div>
+
+                    <nav class="flex flex-col gap-1 text-xs font-semibold text-slate-400 mt-2">
+                        <button onclick="switchAdminModule('dashboard')" id="admin-nav-dashboard" class="text-white bg-slate-800/80 px-4 py-2.5 rounded-xl text-left flex items-center gap-2">
+                            <i class="fa-solid fa-chart-line text-orange-500"></i> Dashboard Financiero
+                        </button>
+                        <button onclick="switchAdminModule('recharges')" id="admin-nav-recharges" class="px-4 py-2.5 rounded-xl text-left flex items-center justify-between gap-2 hover:text-white hover:bg-slate-800/30">
+                            <span class="flex items-center gap-2">
+                                <i class="fa-solid fa-receipt"></i> Conciliar Yapes
+                            </span>
+                            <span id="admin-pending-count" class="bg-orange-500 text-white text-[9px] font-bold px-1.5 py-0.5 rounded-full">2</span>
+                        </button>
+                        <button onclick="switchAdminModule('students')" id="admin-nav-students" class="px-4 py-2.5 rounded-xl text-left flex items-center gap-2 hover:text-white hover:bg-slate-800/30">
+                            <i class="fa-solid fa-id-card"></i> Control Alumnos
+                        </button>
+                        <button onclick="switchAdminModule('menu')" id="admin-nav-menu" class="px-4 py-2.5 rounded-xl text-left flex items-center gap-2 hover:text-white hover:bg-slate-800/30">
+                            <i class="fa-solid fa-utensils"></i> Planificador Menú
+                        </button>
+                    </nav>
+                </div>
+
+                <!-- Sección Principal del Admin -->
+                <div class="flex-1 bg-slate-950 border border-slate-800 rounded-3xl p-6 min-h-[500px]">
+                    
+                    <!-- MÓDULO 1: DASHBOARD FINANCIERO -->
+                    <div id="admin-dashboard-module" class="space-y-6">
+                        <div class="flex justify-between items-center border-b border-slate-800 pb-4">
+                            <div>
+                                <h3 class="font-extrabold text-base tracking-tight">Dashboard Financiero y Caja</h3>
+                                <p class="text-xs text-slate-500">Estado consolidado financiero en tiempo real de los 450 alumnos.</p>
+                            </div>
+                            <span class="bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5">
+                                <i class="fa-regular fa-calendar-check text-orange-500"></i> Hoy: 04 Jul 2026
+                            </span>
+                        </div>
+
+                        <!-- 4 Widgets de Estadísticas -->
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                                <span class="text-slate-500 text-[10px] font-bold uppercase tracking-wider">Ingresos del Día</span>
+                                <h3 id="admin-stat-day-income" class="text-xl font-extrabold text-emerald-400 mt-1">S/ 48.00</h3>
+                                <span class="text-[9px] text-slate-500 block mt-1">Debitado de monederos</span>
+                            </div>
+                            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                                <span class="text-slate-500 text-[10px] font-bold uppercase tracking-wider">Custodia Total</span>
+                                <h3 id="admin-stat-custody" class="text-xl font-extrabold text-orange-400 mt-1">S/ 2,450.00</h3>
+                                <span class="text-[9px] text-slate-500 block mt-1">Saldo padres en billeteras</span>
+                            </div>
+                            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                                <span class="text-slate-500 text-[10px] font-bold uppercase tracking-wider">Almuerzos Vendidos</span>
+                                <h3 id="admin-stat-lunch-sold" class="text-xl font-extrabold text-white mt-1">12 / 450</h3>
+                                <span class="text-[9px] text-slate-500 block mt-1">Ordenes totales del día</span>
+                            </div>
+                            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                                <span class="text-slate-500 text-[10px] font-bold uppercase tracking-wider">Alerta Créditos</span>
+                                <h3 id="admin-stat-emergency" class="text-xl font-extrabold text-rose-400 mt-1">1 Alumno</h3>
+                                <span class="text-[9px] text-rose-500 block mt-1 font-semibold">Tienen saldo negativo</span>
+                            </div>
+                        </div>
+
+                        <!-- Alumnos con "Crédito de Emergencia" -->
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                            <h4 class="font-extrabold text-xs text-rose-400 flex items-center gap-1.5 mb-3">
+                                <i class="fa-solid fa-circle-exclamation animate-pulse"></i> Alumnos en Crédito de Emergencia (Sobregiros de Almuerzo)
+                            </h4>
+                            <p class="text-[11px] text-slate-400 leading-relaxed mb-4">
+                                Alumnos que consumieron almuerzo el día de hoy por olvido de recargas pero cuyo saldo es negativo. Se requiere contactar al padre.
+                            </p>
+                            
+                            <div class="overflow-x-auto text-xs">
+                                <table class="w-full text-left">
+                                    <thead class="bg-slate-950 border-b border-slate-800 text-slate-400 font-extrabold">
+                                        <tr>
+                                            <th class="p-2.5 rounded-l-lg">Alumno / Grado</th>
+                                            <th class="p-2.5">Saldo Actual</th>
+                                            <th class="p-2.5">Último Consumo</th>
+                                            <th class="p-2.5 rounded-r-lg">Acción</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="admin-emergency-table" class="divide-y divide-slate-800">
+                                        <!-- Alumnos con saldo negativo cargados dinámicamente -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- MÓDULO 2: CONCILIACIÓN DE PAGOS YAPES -->
+                    <div id="admin-recharges-module" class="space-y-6 hidden">
+                        <div class="flex justify-between items-center border-b border-slate-800 pb-4">
+                            <div>
+                                <h3 class="font-extrabold text-base tracking-tight">Conciliación de Billeteras Virtuales</h3>
+                                <p class="text-xs text-slate-500">Contraste las capturas enviadas por los padres con su extracto bancario de Yape / Efectivo.</p>
+                            </div>
+                        </div>
+
+                        <!-- Bandeja de Entrada de Capturas -->
+                        <div class="space-y-3" id="admin-recharge-list">
+                            <!-- Capturas dinámicas -->
+                        </div>
+                    </div>
+
+                    <!-- MÓDULO 3: CONTROL Y REGISTRO DE ALUMNOS -->
+                    <div id="admin-students-module" class="space-y-6 hidden">
+                        <div class="flex justify-between items-center border-b border-slate-800 pb-4">
+                            <div>
+                                <h3 class="font-extrabold text-base tracking-tight">Control e Inscripción de Alumnos</h3>
+                                <p class="text-xs text-slate-500">Registre estudiantes de forma autónoma con su foto facial inicial tomada con la tablet.</p>
+                            </div>
+                            <button onclick="openAddStudentModal()" class="bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold px-3 py-2 rounded-xl transition-all shadow-md shadow-orange-500/10 flex items-center gap-1.5">
+                                <i class="fa-solid fa-plus"></i> Inscribir Alumno Nuevo
+                            </button>
+                        </div>
+
+                        <!-- Lista de Alumnos -->
+                        <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+                            <div class="p-3 bg-slate-950 border-b border-slate-800 text-xs font-extrabold text-slate-400 grid grid-cols-12 gap-2">
+                                <div class="col-span-5">Nombre / Aula</div>
+                                <div class="col-span-2 text-center">Billetera</div>
+                                <div class="col-span-3 text-center">PIN Seguridad</div>
+                                <div class="col-span-2 text-right">Acciones</div>
+                            </div>
+                            <div id="admin-students-list" class="divide-y divide-slate-800 max-h-[350px] overflow-y-auto">
+                                <!-- Alumnos del sistema -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- MÓDULO 4: PLANIFICADOR DE MENÚS -->
+                    <div id="admin-menu-module" class="space-y-6 hidden">
+                        <div class="flex justify-between items-center border-b border-slate-800 pb-4">
+                            <div>
+                                <h3 class="font-extrabold text-base tracking-tight">Planificador Semanal de Almuerzos</h3>
+                                <p class="text-xs text-slate-500">Establezca los platos que se reflejarán instantáneamente en la app de los padres.</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Formulario de Configuración de Menú -->
+                            <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl space-y-4">
+                                <h4 class="font-bold text-xs text-orange-400"><i class="fa-solid fa-pen-to-square"></i> Editar Plato de la Semana</h4>
+                                
+                                <div class="space-y-3 text-xs">
+                                    <div>
+                                        <label class="block text-slate-400 font-bold mb-1">Día de la Semana</label>
+                                        <select id="form-menu-day" onchange="loadFormMenuByDay(this.value)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white font-extrabold focus:outline-none">
+                                            <option value="Lunes">Lunes</option>
+                                            <option value="Martes">Martes</option>
+                                            <option value="Miercoles">Miércoles</option>
+                                            <option value="Jueves">Jueves</option>
+                                            <option value="Viernes">Viernes</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-slate-400 font-bold mb-1">Entrada (Sopa, Ensalada)</label>
+                                        <input type="text" id="form-menu-entrada" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white font-medium focus:outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-slate-400 font-bold mb-1">Segundo Principal (Plato)</label>
+                                        <input type="text" id="form-menu-principal" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white font-medium focus:outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-slate-400 font-bold mb-1">Postre o Fruta</label>
+                                        <input type="text" id="form-menu-postre" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white font-medium focus:outline-none">
+                                    </div>
+                                </div>
+
+                                <button onclick="saveAdminMenu()" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-extrabold py-3 px-4 rounded-xl text-xs transition-all flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-floppy-disk"></i> Guardar y Publicar Menú
+                                </button>
+                            </div>
+
+                            <!-- Resumen Visual en tiempo real -->
+                            <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
+                                <h4 class="font-bold text-xs text-orange-400 mb-3"><i class="fa-solid fa-eye"></i> Vista Previa en App Padres</h4>
+                                <p class="text-[11px] text-slate-400 leading-relaxed mb-4">Los padres verán esta información de forma inmediata en el calendario semanal de sus celulares.</p>
+                                
+                                <div class="bg-slate-950 border border-slate-800 p-4 rounded-xl text-xs space-y-3.5">
+                                    <h5 class="font-black text-white uppercase border-b border-slate-800 pb-1.5 flex justify-between items-center">
+                                        <span id="preview-menu-day">Lunes</span>
+                                        <span class="text-orange-400 font-extrabold text-[10px]">PRECIOS: S/ 12.00</span>
+                                    </h5>
+                                    <div>
+                                        <p class="text-slate-500 font-semibold uppercase text-[9px] mb-0.5">Sopa / Entrada</p>
+                                        <p id="preview-menu-entrada" class="text-slate-200 font-semibold"></p>
+                                    </div>
+                                    <div>
+                                        <p class="text-slate-500 font-semibold uppercase text-[9px] mb-0.5">Segundo Escolar</p>
+                                        <p id="preview-menu-principal" class="text-slate-200 font-extrabold text-orange-500"></p>
+                                    </div>
+                                    <div>
+                                        <p class="text-slate-500 font-semibold uppercase text-[9px] mb-0.5">Postre Saludable</p>
+                                        <p id="preview-menu-postre" class="text-slate-200 font-semibold"></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Modal Auxiliar de Creación de Alumno Nuevo por Admin -->
+    <div id="add-student-modal" class="fixed inset-0 bg-slate-950/80 z-50 flex items-center justify-center hidden p-4">
+        <div class="bg-slate-900 text-white rounded-3xl p-6 w-full max-w-md border border-slate-800 space-y-4">
+            <div class="flex justify-between items-center">
+                <h4 class="font-extrabold text-sm text-white flex items-center gap-1.5">
+                    <i class="fa-solid fa-id-card text-orange-500"></i> Registrar Alumno en Sistema
+                </h4>
+                <button onclick="closeAddStudentModal()" class="text-slate-400 hover:text-white bg-slate-800 w-7 h-7 rounded-full flex items-center justify-center">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="block text-slate-400 font-bold mb-1">Nombre Completo del Alumno</label>
+                    <input type="text" id="add-student-name" placeholder="Ej: Mateo Retoaga" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white font-medium focus:outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-slate-400 font-bold mb-1">Aula/Grado</label>
+                        <select id="add-student-grade" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white font-medium focus:outline-none">
+                            <option value="Kinder A">Kinder A</option>
+                            <option value="G1 A">G1 A</option>
+                            <option value="G2">G2 - 2do Grado</option>
+                            <option value="G4">G4 - 4to Grado</option>
+                            <option value="G8">G8 - 2do Sec.</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 font-bold mb-1">Monto de Inicio (S/)</label>
+                        <input type="number" id="add-student-balance" value="30" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white font-medium focus:outline-none">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-slate-400 font-bold mb-1">Foto de Perfil (Dirección Web de ejemplo)</label>
+                    <input type="text" id="add-student-photo" value="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=200&auto=format&fit=crop&q=80" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white font-medium focus:outline-none">
+                </div>
+                <div>
+                    <label class="block text-slate-400 font-bold mb-1">PIN de Seguridad (4 dígitos)</label>
+                    <input type="text" id="add-student-pin" value="1234" maxlength="4" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-white font-bold tracking-widest focus:outline-none">
+                </div>
+            </div>
+
+            <button onclick="registerNewStudent()" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-extrabold py-3 px-4 rounded-xl text-xs transition-all">
+                Guardar e Inscribir Alumno
+            </button>
+        </div>
+    </div>
+
+    <!-- Footer Corporativo del Simulador -->
+    <footer class="bg-slate-950 border-t border-slate-900 text-slate-500 text-center py-4 text-xs mt-auto">
+        <p>© 2026 Concesionario de Alimentos NutriCole. Diseñado bajo las mejores prácticas UX/UI para colegios inteligentes.</p>
+    </footer>
+
+    <!-- ========================================================================================= -->
+    <!-- CORE LOGIC / JAVASCRIPT STATE ENGINE                                                       -->
+    <!-- ========================================================================================= -->
+    <script>
+        // Base de datos simulada en memoria. Permite consistencia entre pantallas
+        let state = {
+            currentTime: 'before', // 'before' (Antes 7am) o 'after' (Después 7am)
+            currentMenuDay: 'Lunes',
+            selectedPOSStudentId: null,
+            posCart: [],
+            
+            students: [
+                {
+                    id: 1,
+                    name: "Mateo Retoaga",
+                    grade: "G4",
+                    classroom: "4A",
+                    photo: "https://images.unsplash.com/photo-1544717305-2782549b5136?w=200&auto=format&fit=crop&q=80",
+                    balance: 45.00,
+                    pin: "2580",
+                    restrictions: {
+                        Soda: true,
+                        Sweet: false,
+                        maxDaily: 10.00
+                    },
+                    orders: {
+                        Lunes: true,
+                        Martes: false,
+                        Miercoles: false,
+                        Jueves: false,
+                        Viernes: false
+                    },
+                    consumptionLog: [
+                        { time: "08:15 AM", desc: "Mateo fue registrado al ingresar al colegio por el personal." }
+                    ],
+                    hasOnboarded: true
+                },
+                {
+                    id: 2,
+                    name: "Valentina Retoaga",
+                    grade: "G4",
+                    classroom: "4A",
+                    photo: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200&auto=format&fit=crop&q=80",
+                    balance: 2.00, // Saldo bajo para pruebas de restricción/emergencia
+                    pin: "1470",
+                    restrictions: {
+                        Soda: false,
+                        Sweet: true,
+                        maxDaily: 8.00
+                    },
+                    orders: {
+                        Lunes: true,
+                        Martes: true,
+                        Miercoles: false,
+                        Jueves: false,
+                        Viernes: false
+                    },
+                    consumptionLog: [
+                        { time: "09:30 AM", desc: "Valentina retiró 1 Botella de Agua en el Recreo 1." }
+                    ],
+                    hasOnboarded: true
+                },
+                {
+                    id: 3,
+                    name: "Thiago Medina",
+                    grade: "Kinder A",
+                    classroom: "Kinder A",
+                    photo: "https://images.unsplash.com/photo-1503919545889-aef636e10ad4?w=200&auto=format&fit=crop&q=80",
+                    balance: 15.00,
+                    pin: "9999",
+                    restrictions: { Soda: true, Sweet: true, maxDaily: 5.00 },
+                    orders: { Lunes: true, Martes: false, Miercoles: false, Jueves: false, Viernes: false },
+                    consumptionLog: [],
+                    classroomStatus: "pendiente", // 'pendiente', 'despachado'
+                    hasOnboarded: true
+                },
+                {
+                    id: 4,
+                    name: "Sofia Paz",
+                    grade: "Kinder A",
+                    classroom: "Kinder A",
+                    photo: "https://images.unsplash.com/photo-1519699047748-de8e457a634e?w=200&auto=format&fit=crop&q=80",
+                    balance: 24.00,
+                    pin: "8888",
+                    restrictions: { Soda: false, Sweet: false, maxDaily: 15.00 },
+                    orders: { Lunes: true, Martes: false, Miercoles: false, Jueves: false, Viernes: false },
+                    consumptionLog: [],
+                    classroomStatus: "pendiente",
+                    hasOnboarded: true
+                },
+                {
+                    id: 5,
+                    name: "Lucas Alarcón",
+                    grade: "G1 A",
+                    classroom: "G1 A",
+                    photo: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=200&auto=format&fit=crop&q=80",
+                    balance: 18.00,
+                    pin: "7777",
+                    restrictions: { Soda: true, Sweet: false, maxDaily: 10.00 },
+                    orders: { Lunes: true, Martes: false, Miercoles: false, Jueves: false, Viernes: false },
+                    consumptionLog: [],
+                    classroomStatus: "pendiente",
+                    hasOnboarded: true
+                },
+                {
+                    id: 6,
+                    name: "Mía Thorne",
+                    grade: "G1 A",
+                    classroom: "G1 A",
+                    photo: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80",
+                    balance: -12.00, // Saldo negativo para pruebas de crédito de emergencia
+                    pin: "6666",
+                    restrictions: { Soda: true, Sweet: true, maxDaily: 5.00 },
+                    orders: { Lunes: true, Martes: false, Miercoles: false, Jueves: false, Viernes: false },
+                    consumptionLog: [],
+                    classroomStatus: "pendiente",
+                    hasOnboarded: true
+                },
+                {
+                    id: 7,
+                    name: "Fabricio Soto",
+                    grade: "G2",
+                    classroom: "2do de Primaria",
+                    photo: "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?w=200&auto=format&fit=crop&q=80",
+                    balance: 25.00,
+                    pin: "5555",
+                    restrictions: { Soda: false, Sweet: false, maxDaily: 12.00 },
+                    orders: { Lunes: true, Martes: true, Miercoles: false, Jueves: false, Viernes: false },
+                    consumptionLog: [],
+                    cafeteriaStatus: "pendiente", // 'pendiente', 'entregado'
+                    hasOnboarded: true
+                },
+                {
+                    id: 8,
+                    name: "Emilio Vargas",
+                    grade: "G8",
+                    classroom: "2do de Secundaria",
+                    photo: "https://images.unsplash.com/photo-1488161628813-04466f872be2?w=200&auto=format&fit=crop&q=80",
+                    balance: 60.00,
+                    pin: "4444",
+                    restrictions: { Soda: false, Sweet: false, maxDaily: 30.00 },
+                    orders: { Lunes: true, Martes: false, Miercoles: false, Jueves: false, Viernes: false },
+                    consumptionLog: [],
+                    cafeteriaStatus: "pendiente",
+                    hasOnboarded: true
+                }
+            ],
+
+            menu: {
+                Lunes: { entrada: "Crema de Zapallo Loche", principal: "Arroz con Pollo Criollo", postre: "Durazno nacional picado" },
+                Martes: { entrada: "Ensalada de Solterito", principal: "Estofado de Carne con Puré", postre: "Plátano de seda" },
+                Miercoles: { entrada: "Sopa de Fideos", principal: "Pescado a la Plancha con Yuca", postre: "Gelatina de fresa baja en azúcar" },
+                Jueves: { entrada: "Choclo con queso", principal: "Lentejas con Filete de Pollo", postre: "Naranja en gajos" },
+                Viernes: { entrada: "Causa Rellena de Verduras", principal: "Tallarines Verdes con Pechuga", postre: "Manzana fresca" }
+            },
+
+            kioskProducts: [
+                { id: "burguer", name: "Hamburguesa Súper", category: "Snack", price: 6.00, icon: "fa-hamburger", color: "bg-amber-100 text-amber-700", isSweet: false, isSoda: false },
+                { id: "water", name: "Agua de Mesa 500ml", category: "Bebida", price: 2.00, icon: "fa-bottle-water", color: "bg-blue-100 text-blue-700", isSweet: false, isSoda: false },
+                { id: "cookie", name: "Galleta Avena Integr.", category: "Snack", price: 2.50, icon: "fa-cookie-bite", color: "bg-orange-100 text-orange-700", isSweet: true, isSoda: false },
+                { id: "soda", name: "Gaseosa Cola 350ml", category: "Bebida", price: 4.00, icon: "fa-whiskey-glass", color: "bg-red-100 text-red-700", isSweet: false, isSoda: true },
+                { id: "limeDessert", name: "Suspiro Limeño Chico", category: "Postre", price: 4.50, icon: "fa-ice-cream", color: "bg-purple-100 text-purple-700", isSweet: true, isSoda: false }
+            ],
+
+            recharges: [
+                { id: 1, parentName: "Carlos Retoaga", studentId: 1, amount: 30.00, file: "yape-recarga-01.png", date: "04 Jul 2026", status: "pendiente" },
+                { id: 2, parentName: "Ana de Vargas", studentId: 8, amount: 50.00, file: "captura-banco.jpg", date: "04 Jul 2026", status: "pendiente" }
+            ]
+        };
+
+        // Instancia del Webcam Stream
+        let webcamStream = null;
+
+        // Iniciar la App
+        window.onload = function() {
+            initApp();
+        };
+
+        function initApp() {
+            renderParentAppAlerts();
+            renderClassroomDispatch();
+            renderCafeteriaLine();
+            renderPOSProducts();
+            renderAdminDashboard();
+            renderAdminRecharges();
+            renderAdminStudents();
+            loadFormMenuByDay('Lunes');
+            updateTimeBadge();
+        }
+
+        // Notificaciones internas de control
+        function showNotification(title, text, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            let bg = 'bg-slate-900 border-slate-800 text-white';
+            let icon = '<i class="fa-solid fa-circle-info text-blue-400"></i>';
+            if (type === 'success') {
+                bg = 'bg-emerald-950 border-emerald-800 text-emerald-200';
+                icon = '<i class="fa-solid fa-circle-check text-emerald-400"></i>';
+            } else if (type === 'error' || type === 'warning') {
+                bg = 'bg-rose-950 border-rose-800 text-rose-200';
+                icon = '<i class="fa-solid fa-circle-exclamation text-rose-400"></i>';
+            }
+
+            toast.className = `p-4 rounded-2xl border ${bg} shadow-2xl flex gap-3 items-start transition-all duration-300 transform translate-x-10 opacity-0`;
+            toast.innerHTML = `
+                <div class="text-base">${icon}</div>
+                <div>
+                    <h5 class="font-bold text-xs">${title}</h5>
+                    <p class="text-[10px] opacity-90 mt-0.5">${text}</p>
+                </div>
+            `;
+
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.remove('translate-x-10', 'opacity-0');
+            }, 10);
+
+            setTimeout(() => {
+                toast.classList.add('translate-x-10', 'opacity-0');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 5000);
+        }
+
+        // Cambio de Perspectiva (Padre, Staff, Admin)
+        function switchView(viewName) {
+            document.querySelectorAll('.view-pane').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`view-${viewName}`).classList.remove('hidden');
+
+            // Actualizar botones del header
+            document.querySelectorAll('header button').forEach(el => {
+                el.classList.remove('bg-orange-500', 'text-white', 'shadow-md', 'shadow-orange-500/10');
+                el.classList.add('text-slate-400');
+            });
+
+            const activeBtn = document.getElementById(`btn-view-${viewName}`);
+            activeBtn.classList.add('bg-orange-500', 'text-white', 'shadow-md', 'shadow-orange-500/10');
+            activeBtn.classList.remove('text-slate-400');
+
+            showNotification("Cambio de Perspectiva", `Ingresando a la vista de ${viewName.toUpperCase()}...`, 'info');
+            
+            // Refrescar vistas para asegurar consistencia
+            if (viewName === 'padre') {
+                updateParentAppUI();
+            } else if (viewName === 'staff') {
+                renderClassroomDispatch();
+                renderCafeteriaLine();
+                resetPOS();
+            } else if (viewName === 'admin') {
+                renderAdminDashboard();
+                renderAdminRecharges();
+                renderAdminStudents();
+            }
+        }
+
+        // Actualiza el Onboarding o la Pantalla Principal según el estado
+        function updateParentAppUI() {
+            const mateo = state.students[0];
+            const onboardingDiv = document.getElementById('parent-onboarding');
+            
+            if (!mateo.hasOnboarded) {
+                onboardingDiv.classList.remove('hidden');
+            } else {
+                onboardingDiv.classList.add('hidden');
+                
+                // Actualizar saldos y datos en la UI móvil
+                document.getElementById('parent-student-name').innerText = mateo.name;
+                document.getElementById('parent-wallet-balance').innerText = `S/ ${mateo.balance.toFixed(2)}`;
+                document.getElementById('parent-student-photo').src = mateo.photo;
+                
+                // Cargar Restricciones en Checkboxes
+                document.getElementById('restrict-Soda').checked = mateo.restrictions.Soda;
+                document.getElementById('restrict-Sweet').checked = mateo.restrictions.Sweet;
+                document.getElementById('limit-val').innerText = `S/ ${mateo.restrictions.maxDaily.toFixed(2)}`;
+                
+                renderParentAppAlerts();
+                updateTimeBadge();
+                selectMenuDay(state.currentMenuDay);
+            }
+        }
+
+        // Activación de Webcam real para el onboarding
+        async function startWebcam() {
+            const video = document.getElementById('webcam-feed');
+            const placeholder = document.getElementById('simulated-photo-placeholder');
+            
+            try {
+                webcamStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+                video.srcObject = webcamStream;
+                video.classList.remove('hidden');
+                placeholder.classList.add('hidden');
+                showNotification("Cámara Activa", "Alinee la cara del alumno con la guía ovalada.", "success");
+            } catch (err) {
+                showNotification("Error de Cámara", "No se pudo acceder a la webcam. Usando foto simulada.", "warning");
+                video.classList.add('hidden');
+                placeholder.classList.remove('hidden');
+            }
+        }
+
+        // Captura de Foto desde Webcam
+        function capturePhoto() {
+            const video = document.getElementById('webcam-feed');
+            const canvas = document.getElementById('photo-canvas');
+            const placeholder = document.getElementById('simulated-photo-placeholder');
+            
+            if (webcamStream && !video.paused) {
+                const ctx = canvas.getContext('2d');
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                
+                video.classList.add('hidden');
+                canvas.classList.remove('hidden');
+                
+                // Detener stream
+                webcamStream.getTracks().forEach(track => track.stop());
+                showNotification("Captura Exitosa", "Foto de perfil del menor guardada correctamente.", "success");
+            } else {
+                // Simulación automática si no hay webcam real activa
+                showNotification("Foto Simulada", "Se ha asignado la foto predeterminada para el demo.", "info");
+            }
+        }
+
+        // Enviar Onboarding
+        function submitOnboarding() {
+            const acceptLey = document.getElementById('chk-ley').checked;
+            if (!acceptLey) {
+                showNotification("Falta Consentimiento", "Debe aceptar el uso de datos faciales (Ley 29733) para continuar.", "error");
+                return;
+            }
+
+            // Cambiar estado
+            state.students[0].hasOnboarded = true;
+            updateParentAppUI();
+            showNotification("Registro Completado", "Se generó la ficha del alumno en el sistema.", "success");
+        }
+
+        // Toggle del tiempo simulado (7:00 AM Rule)
+        function toggleSimulatedTime() {
+            state.currentTime = document.getElementById('simulated-time').value;
+            updateTimeBadge();
+            selectMenuDay(state.currentMenuDay);
+            showNotification("Hora Simulada", `Hora de pedido cambiada a: ${state.currentTime === 'before' ? 'Antes' : 'Después'} de las 7:00 AM.`, "info");
+        }
+
+        function updateTimeBadge() {
+            const badge = document.getElementById('time-badge');
+            if (state.currentTime === 'before') {
+                badge.className = "bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 text-[9px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1";
+                badge.innerHTML = `<i class="fa-solid fa-clock"></i> Pedidos Abiertos`;
+            } else {
+                badge.className = "bg-rose-500/10 text-rose-600 border border-rose-500/20 text-[9px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1";
+                badge.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> Pedidos Cerrados (7:00 AM)`;
+            }
+        }
+
+        // Seleccionar Día del Menú en Vista Padre
+        function selectMenuDay(day) {
+            state.currentMenuDay = day;
+            
+            // Remover estilos activos de todos los días
+            document.querySelectorAll('.day-btn').forEach(btn => {
+                btn.className = "day-btn py-2 rounded-xl flex flex-col items-center justify-center transition-all bg-slate-55 hover:bg-slate-100 border border-slate-200 text-slate-700";
+            });
+
+            // Dar estilo al seleccionado
+            const activeBtn = document.getElementById(`day-${day}`);
+            activeBtn.className = "day-btn py-2 rounded-xl flex flex-col items-center justify-center transition-all border border-orange-500 bg-orange-500 text-white shadow-sm shadow-orange-500/10";
+
+            // Actualizar datos del plato
+            document.getElementById('selected-day-label').innerText = `Menú ${day}`;
+            document.getElementById('menu-entrada').innerText = state.menu[day].entrada;
+            document.getElementById('menu-principal').innerText = state.menu[day].principal;
+            document.getElementById('menu-postre').innerText = state.menu[day].postre;
+
+            // Actualizar estado del botón de Pedido
+            const isOrdered = state.students[0].orders[day];
+            const btnOrder = document.getElementById('btn-order-menu');
+
+            if (state.currentTime === 'after') {
+                // Bloqueado por regla de las 7:00 AM
+                btnOrder.disabled = true;
+                btnOrder.className = "w-full bg-slate-200 text-slate-400 font-bold py-2 px-3 rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-not-allowed";
+                btnOrder.innerHTML = `<i class="fa-solid fa-lock"></i> Bloqueado (Pasó las 7:00 AM)`;
+            } else {
+                btnOrder.disabled = false;
+                if (isOrdered) {
+                    btnOrder.className = "w-full bg-rose-500 hover:bg-rose-600 text-white font-extrabold py-2 px-3 rounded-xl text-xs transition-all flex items-center justify-center gap-1.5 shadow-sm";
+                    btnOrder.innerHTML = `<i class="fa-solid fa-calendar-minus"></i> Cancelar Almuerzo (Devolver Saldo)`;
+                } else {
+                    btnOrder.className = "w-full bg-slate-900 hover:bg-slate-800 text-white font-extrabold py-2 px-3 rounded-xl text-xs transition-all flex items-center justify-center gap-1.5 shadow-sm";
+                    btnOrder.innerHTML = `<i class="fa-solid fa-circle-check"></i> Programar Almuerzo (S/ 12.00)`;
+                }
+            }
+        }
+
+        // Programar/Cancelar Almuerzo (Afecta Saldo de Billetera de inmediato)
+        function toggleMenuOrder() {
+            const mateo = state.students[0];
+            const day = state.currentMenuDay;
+            const isCurrentlyOrdered = mateo.orders[day];
+
+            if (isCurrentlyOrdered) {
+                // Cancelación
+                mateo.orders[day] = false;
+                mateo.balance += 12.00; // Devolución del costo
+                showNotification("Almuerzo Cancelado", `S/ 12.00 reembolsados a tu billetera.`, "success");
+            } else {
+                // Validación de Saldo
+                if (mateo.balance < 12.00) {
+                    showNotification("Saldo Insuficiente", "No tienes saldo suficiente. Por favor, recarga.", "error");
+                    return;
+                }
+                mateo.orders[day] = true;
+                mateo.balance -= 12.00;
+                showNotification("Almuerzo Programado", `Se han debitado S/ 12.00 por el almuerzo del ${day}.`, "success");
+            }
+
+            updateParentAppUI();
+            renderClassroomDispatch();
+            renderCafeteriaLine();
+        }
+
+        // Cambiar restricciones de Kiosko
+        function toggleRestriction(type) {
+            const mateo = state.students[0];
+            mateo.restrictions[type] = document.getElementById(`restrict-${type}`).checked;
+            showNotification("Restricción Guardada", `Se actualizó la restricción de ${type === 'Soda' ? 'Gaseosas' : 'Postres'}.`, "success");
+        }
+
+        function updateDailyLimit(val) {
+            const mateo = state.students[0];
+            mateo.restrictions.maxDaily = parseFloat(val);
+            document.getElementById('limit-val').innerText = `S/ ${mateo.restrictions.maxDaily.toFixed(2)}`;
+        }
+
+        // Enviar Recarga (Captura Yape)
+        function openRechargeModal() {
+            document.getElementById('recharge-modal').classList.remove('hidden');
+        }
+        function closeRechargeModal() {
+            document.getElementById('recharge-modal').classList.add('hidden');
+        }
+
+        function submitRecharge() {
+            const amount = parseFloat(document.getElementById('recharge-amount').value);
+            if (isNaN(amount) || amount <= 0) {
+                showNotification("Monto Inválido", "Por favor ingresa un monto correcto.", "error");
+                return;
+            }
+
+            // Registrar recarga simulada para conciliar por Admin
+            state.recharges.push({
+                id: state.recharges.length + 1,
+                parentName: "Carlos Retoaga (Padre)",
+                studentId: 1,
+                amount: amount,
+                file: "yape-recarga-reciente.png",
+                date: "04 Jul 2026",
+                status: "pendiente"
+            });
+
+            closeRechargeModal();
+            showNotification("Captura Enviada", "El administrador validará su depósito en breves minutos.", "success");
+            renderAdminRecharges();
+        }
+
+        // Renderizar Historial de Consumo en Móvil
+        function renderParentAppAlerts() {
+            const mateo = state.students[0];
+            const list = document.getElementById('parent-alerts-list');
+            list.innerHTML = '';
+
+            if (mateo.consumptionLog.length === 0) {
+                list.innerHTML = `<p class="text-slate-400 text-center text-[11px] py-4">No hay consumos el día de hoy.</p>`;
+                return;
+            }
+
+            mateo.consumptionLog.forEach(log => {
+                list.innerHTML += `
+                    <div class="flex gap-2.5 items-start bg-slate-50 border border-slate-150 p-2.5 rounded-xl text-[11px]">
+                        <span class="bg-orange-100 text-orange-600 px-1.5 py-0.5 rounded font-bold mt-0.5 shrink-0">${log.time}</span>
+                        <p class="text-slate-700 leading-normal font-medium">${log.desc}</p>
+                    </div>
+                `;
+            });
+        }
+
+
+        // Control de Tabs en la Vista Tablet
+        function switchStaffSubTab(subTabName) {
+            document.getElementById('staff-delivery-view').classList.add('hidden');
+            document.getElementById('staff-line-view').classList.add('hidden');
+            document.getElementById('staff-pos-view').classList.add('hidden');
+
+            document.getElementById(`staff-${subTabName}-view`).classList.remove('hidden');
+
+            document.querySelectorAll('[id^="staff-tab-"]').forEach(btn => {
+                btn.className = "pb-1 hover:text-white flex items-center gap-1.5";
+            });
+
+            const activeBtn = document.getElementById(`staff-tab-${subTabName}`);
+            activeBtn.className = "text-white border-b-2 border-orange-500 pb-1 flex items-center gap-1.5";
+        }
+
+        // SUBMÓDULO 1: Despacho de aulas (Kinder / G1)
+        function renderClassroomDispatch() {
+            const listKinder = document.getElementById('list-KinderA');
+            const listG1 = document.getElementById('list-G1');
+
+            listKinder.innerHTML = '';
+            listG1.innerHTML = '';
+
+            let kinderAlu = state.students.filter(s => s.classroom === "Kinder A");
+            let g1Alu = state.students.filter(s => s.classroom === "G1 A");
+
+            // Renderizar Kinder
+            kinderAlu.forEach(student => {
+                const isOrdered = student.orders.Lunes;
+                const statusHtml = student.classroomStatus === "despachado" 
+                    ? `<span class="bg-emerald-100 text-emerald-800 text-[9px] font-extrabold px-2.5 py-1 rounded-full"><i class="fa-solid fa-circle-check mr-0.5"></i> Servido y Enviado</span>`
+                    : (isOrdered 
+                        ? `<button onclick="deliverClassroomStudent(${student.id})" class="bg-orange-500 hover:bg-orange-600 text-white text-[10px] font-bold px-3 py-1 rounded-lg transition-colors shadow-sm">Entregar</button>`
+                        : `<span class="text-[10px] text-slate-400 font-medium">Sin Almuerzo Hoy</span>`);
+
+                listKinder.innerHTML += `
+                    <div class="flex items-center justify-between py-2.5">
+                        <div class="flex items-center gap-2.5">
+                            <img src="${student.photo}" alt="${student.name}" class="w-9 h-9 rounded-full object-cover border border-slate-200">
+                            <div>
+                                <h6 class="font-extrabold text-xs text-slate-900">${student.name}</h6>
+                                <p class="text-[9.5px] text-slate-500">Saldo: S/ ${student.balance.toFixed(2)}</p>
+                            </div>
+                        </div>
+                        <div>${statusHtml}</div>
+                    </div>
+                `;
+            });
+
+            // Renderizar G1
+            g1Alu.forEach(student => {
+                const isOrdered = student.orders.Lunes;
+                const statusHtml = student.classroomStatus === "despachado" 
+                    ? `<span class="bg-emerald-100 text-emerald-800 text-[9px] font-extrabold px-2.5 py-1 rounded-full"><i class="fa-solid fa-circle-check mr-0.5"></i> Servido y Enviado</span>`
+                    : (isOrdered 
+                        ? `<button onclick="deliverClassroomStudent(${student.id})" class="bg-orange-500 hover:bg-orange-600 text-white text-[10px] font-bold px-3 py-1 rounded-lg transition-colors shadow-sm">Entregar</button>`
+                        : `<span class="text-[10px] text-slate-400 font-medium">Sin Almuerzo Hoy</span>`);
+
+                listG1.innerHTML += `
+                    <div class="flex items-center justify-between py-2.5">
+                        <div class="flex items-center gap-2.5">
+                            <img src="${student.photo}" alt="${student.name}" class="w-9 h-9 rounded-full object-cover border border-slate-200">
+                            <div>
+                                <h6 class="font-extrabold text-xs text-slate-900">${student.name}</h6>
+                                <p class="text-[9.5px] text-slate-500">Saldo: S/ ${student.balance.toFixed(2)}</p>
+                            </div>
+                        </div>
+                        <div>${statusHtml}</div>
+                    </div>
+                `;
+            });
+        }
+
+        // Marcar entrega individual para Aula
+        function deliverClassroomStudent(id) {
+            const student = state.students.find(s => s.id === id);
+            student.classroomStatus = 'despachado';
+            
+            // Agregar al Log de Padres (Notificación en tiempo real)
+            student.consumptionLog.unshift({
+                time: "11:45 AM",
+                desc: "🥗 El almuerzo de tu hijo fue verificado por nutrición y ENVIADO a su aula de clases."
+            });
+
+            showNotification("Almuerzo Enviado", `El aula de ${student.name} fue notificada.`, "success");
+            renderClassroomDispatch();
+            renderParentAppAlerts();
+        }
+
+        // Marcar despacho completo por Aula
+        function dispatchAula(aulaName) {
+            let affected = state.students.filter(s => s.classroom === aulaName && s.orders.Lunes && s.classroomStatus !== 'despachado');
+            if (affected.length === 0) {
+                showNotification("Aviso", "No hay almuerzos pendientes de entrega en esta sección.", "warning");
+                return;
+            }
+
+            affected.forEach(student => {
+                student.classroomStatus = 'despachado';
+                student.consumptionLog.unshift({
+                    time: "11:45 AM",
+                    desc: "🥗 Almuerzo escolar saludable despachado del comedor y entregado directamente en Aula."
+                });
+            });
+
+            showNotification("Despacho Masivo", `Se notificó a los padres de los alumnos de ${aulaName}.`, "success");
+            renderClassroomDispatch();
+            renderParentAppAlerts();
+        }
+
+        // SUBMÓDULO 2: Línea de comedor (G2 a G11) - Foto gigantes
+        let activeShift = 1;
+
+        function filterShift(shift) {
+            activeShift = shift;
+            
+            // Estilos del botón
+            document.getElementById('btn-shift-1').className = "px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-500 transition-all hover:text-slate-700";
+            document.getElementById('btn-shift-2').className = "px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-500 transition-all hover:text-slate-700";
+
+            const activeBtn = document.getElementById(`btn-shift-${shift}`);
+            activeBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-white text-slate-800 shadow-sm border border-slate-200/50";
+
+            renderCafeteriaLine();
+        }
+
+        function renderCafeteriaLine() {
+            const grid = document.getElementById('line-photos-grid');
+            const searchVal = document.getElementById('line-search').value.toLowerCase();
+            grid.innerHTML = '';
+
+            // Filtrar alumnos por grado del turno (Turno 1: G2-G5 / Turno 2: G6-G11)
+            let filtered = state.students.filter(student => {
+                const gradeNum = parseInt(student.grade.replace(/\D/g, ''));
+                
+                // Excluir Kinder y G1 que van por despacho aula
+                if (student.classroom.includes("Kinder") || student.classroom === "G1 A") return false;
+
+                const belongsToShift = (activeShift === 1 && gradeNum <= 5) || (activeShift === 2 && gradeNum > 5);
+                const matchesSearch = student.name.toLowerCase().includes(searchVal);
+
+                return belongsToShift && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-full py-12 text-center text-slate-400 text-xs">No hay alumnos para este turno o búsqueda.</div>`;
+                return;
+            }
+
+            filtered.forEach(student => {
+                const isOrdered = student.orders.Lunes;
+                const isDelivered = student.cafeteriaStatus === "entregado";
+
+                let borderStyle = "border-slate-200 bg-white";
+                let actionHtml = '';
+
+                if (isDelivered) {
+                    borderStyle = "border-emerald-500 bg-emerald-50/50 ring-2 ring-emerald-500/20";
+                    actionHtml = `
+                        <div class="absolute inset-0 bg-emerald-950/90 text-white flex flex-col items-center justify-center p-3 text-center">
+                            <i class="fa-solid fa-circle-check text-2xl text-emerald-400 mb-1"></i>
+                            <span class="text-[10px] font-black uppercase">Entregado</span>
+                        </div>
+                    `;
+                } else if (!isOrdered) {
+                    borderStyle = "border-rose-200 bg-rose-50/10 opacity-60";
+                    actionHtml = `
+                        <div class="absolute top-2 right-2 bg-rose-500 text-white text-[8px] font-black uppercase px-2 py-0.5 rounded shadow">
+                            No Pagado
+                        </div>
+                    `;
+                }
+
+                grid.innerHTML += `
+                    <div onclick="${isOrdered && !isDelivered ? `deliverCafeteriaStudent(${student.id})` : ''}" class="border rounded-2xl overflow-hidden shadow-sm relative transition-all duration-300 hover:shadow-md cursor-pointer flex flex-col ${borderStyle}">
+                        <div class="aspect-square relative overflow-hidden bg-slate-100 shrink-0">
+                            <img src="${student.photo}" alt="${student.name}" class="w-full h-full object-cover">
+                            ${actionHtml}
+                        </div>
+                        <div class="p-3 text-center flex-1 flex flex-col justify-center">
+                            <h5 class="font-extrabold text-xs text-slate-900 leading-tight">${student.name}</h5>
+                            <p class="text-[9px] text-slate-500 mt-1">${student.grade} • ${student.classroom}</p>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // Tap de entrega en 1 segundo
+        function deliverCafeteriaStudent(id) {
+            const student = state.students.find(s => s.id === id);
+            student.cafeteriaStatus = 'entregado';
+
+            // Agregar registro para padres
+            student.consumptionLog.unshift({
+                time: "12:15 PM",
+                desc: "🍽️ El almuerzo fue retirado presencialmente en la línea del comedor con validación fotográfica."
+            });
+
+            showNotification("Entrega Confirmada", `${student.name} retiró su almuerzo. Notificación enviada.`, "success");
+            renderCafeteriaLine();
+            renderParentAppAlerts();
+            renderAdminDashboard(); // Actualizar estadísticas en tiempo real
+        }
+
+        // SUBMÓDULO 3: POS KIOSKO
+        function renderPOSProducts() {
+            const grid = document.getElementById('pos-products-grid');
+            grid.innerHTML = '';
+
+            state.kioskProducts.forEach(product => {
+                grid.innerHTML += `
+                    <button onclick="addPOSTicket('${product.id}')" class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-md hover:border-orange-200 transition-all flex flex-col items-center text-center gap-2">
+                        <div class="w-12 h-12 rounded-xl flex items-center justify-center text-xl ${product.color}">
+                            <i class="fa-solid ${product.icon}"></i>
+                        </div>
+                        <div>
+                            <span class="text-[9px] bg-slate-100 text-slate-500 font-bold px-1.5 py-0.5 rounded uppercase">${product.category}</span>
+                            <h5 class="font-extrabold text-xs text-slate-900 mt-1 leading-tight">${product.name}</h5>
+                            <p class="text-[11px] font-black text-orange-600 mt-1">S/ ${product.price.toFixed(2)}</p>
+                        </div>
+                    </button>
+                `;
+            });
+        }
+
+        // Buscar Alumnos en Kiosko
+        function searchStudentForPOS(val) {
+            const dropdown = document.getElementById('pos-search-results');
+            dropdown.innerHTML = '';
+
+            if (val.trim() === '') {
+                dropdown.classList.add('hidden');
+                return;
+            }
+
+            let filtered = state.students.filter(s => s.name.toLowerCase().includes(val.toLowerCase()));
+            
+            if (filtered.length === 0) {
+                dropdown.innerHTML = `<div class="p-3 text-slate-500 text-[11px]">No se encontraron alumnos.</div>`;
+                dropdown.classList.remove('hidden');
+                return;
+            }
+
+            filtered.forEach(student => {
+                dropdown.innerHTML += `
+                    <button onclick="selectPOSStudent(${student.id})" class="w-full p-2.5 hover:bg-slate-900 text-left flex items-center gap-2 border-b border-slate-900">
+                        <img src="${student.photo}" class="w-6 h-6 rounded-full object-cover">
+                        <div>
+                            <span class="text-xs text-white font-bold block">${student.name}</span>
+                            <span class="text-[9px] text-slate-500">${student.grade} • Saldo: S/ ${student.balance.toFixed(2)}</span>
+                        </div>
+                    </button>
+                `;
+            });
+
+            dropdown.classList.remove('hidden');
+        }
+
+        // Selección de alumno para compra de kiosko
+        function selectPOSStudent(id) {
+            state.selectedPOSStudentId = id;
+            document.getElementById('pos-search-results').classList.add('hidden');
+            document.getElementById('pos-student-search').value = '';
+
+            renderPOSStudentProfile();
+            validatePOSSale();
+        }
+
+        function renderPOSStudentProfile() {
+            const container = document.getElementById('pos-student-profile');
+            if (!state.selectedPOSStudentId) {
+                container.innerHTML = `
+                    <div class="text-center w-full py-4 text-slate-500 text-xs">
+                        <i class="fa-solid fa-user-circle text-2xl mb-1 text-slate-600 block"></i> No hay alumno seleccionado
+                    </div>
+                `;
+                return;
+            }
+
+            const student = state.students.find(s => s.id === state.selectedPOSStudentId);
+            
+            // Revisar si sobrepasa límites de alertas
+            let warningHtml = '';
+            
+            // Alerta de Saldo Negativo/Bajo
+            if (student.balance <= 0) {
+                warningHtml += `
+                    <div class="bg-rose-950/50 border border-rose-900 text-rose-300 p-2.5 rounded-xl text-[10px] flex gap-1.5">
+                        <i class="fa-solid fa-triangle-exclamation text-rose-500 shrink-0 mt-0.5"></i>
+                        <span><strong>Alerta de Deuda:</strong> El alumno posee saldo negativo. No se permite ventas de Kiosko.</span>
+                    </div>
+                `;
+            }
+
+            // Alerta de Restricciones del Padre
+            let restrictedProducts = [];
+            if (student.restrictions.Soda) restrictedProducts.push("Gaseosas");
+            if (student.restrictions.Sweet) restrictedProducts.push("Postres/Dulces");
+
+            if (restrictedProducts.length > 0) {
+                warningHtml += `
+                    <div class="bg-amber-950/50 border border-amber-900 text-amber-300 p-2.5 rounded-xl text-[10px] flex gap-1.5">
+                        <i class="fa-solid fa-ban text-amber-500 shrink-0 mt-0.5"></i>
+                        <span><strong>Restricciones de Padre:</strong> Prohibido comprar ${restrictedProducts.join(' y ')}.</span>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = `
+                <div class="space-y-3 w-full">
+                    <div class="flex items-center gap-3">
+                        <img src="${student.photo}" class="w-14 h-14 rounded-2xl object-cover border border-slate-800 shadow">
+                        <div>
+                            <h5 class="font-extrabold text-xs text-white">${student.name}</h5>
+                            <p class="text-[9.5px] text-slate-400">${student.grade} • Presupuesto Diario Recreo: S/ ${student.restrictions.maxDaily.toFixed(2)}</p>
+                            <span class="text-orange-400 font-extrabold text-xs block mt-1">Saldo Prepago: S/ ${student.balance.toFixed(2)}</span>
+                        </div>
+                    </div>
+                    ${warningHtml}
+                </div>
+            `;
+        }
+
+        // Agregar al Ticket
+        function addPOSTicket(prodId) {
+            const product = state.kioskProducts.find(p => p.id === prodId);
+            
+            // Verificar si el alumno tiene prohibido este tipo de producto
+            if (state.selectedPOSStudentId) {
+                const student = state.students.find(s => s.id === state.selectedPOSStudentId);
+                if (product.isSoda && student.restrictions.Soda) {
+                    showNotification("Venta Bloqueada", `El padre prohibió la compra de GASEOSAS para ${student.name}.`, "error");
+                    return;
+                }
+                if (product.isSweet && student.restrictions.Sweet) {
+                    showNotification("Venta Bloqueada", `El padre prohibió la compra de POSTRES/DULCES para ${student.name}.`, "error");
+                    return;
+                }
+            }
+
+            const existing = state.posCart.find(item => item.product.id === prodId);
+            if (existing) {
+                existing.qty++;
+            } else {
+                state.posCart.push({ product: product, qty: 1 });
+            }
+
+            renderPOSTicket();
+            validatePOSSale();
+        }
+
+        function renderPOSTicket() {
+            const container = document.getElementById('pos-ticket-items');
+            container.innerHTML = '';
+
+            if (state.posCart.length === 0) {
+                container.innerHTML = `<p class="text-slate-400 text-center py-6">Agregue productos para comenzar</p>`;
+                document.getElementById('pos-subtotal').innerText = "S/ 0.00";
+                document.getElementById('pos-total').innerText = "S/ 0.00";
+                return;
+            }
+
+            let total = 0;
+            state.posCart.forEach(item => {
+                const sub = item.product.price * item.qty;
+                total += sub;
+                container.innerHTML += `
+                    <div class="flex justify-between items-center bg-slate-50 border p-2 rounded-xl">
+                        <div>
+                            <h6 class="font-bold text-[11px] text-slate-900">${item.product.name}</h6>
+                            <p class="text-[10px] text-slate-500">S/ ${item.product.price.toFixed(2)} x ${item.qty}</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="font-extrabold text-xs">S/ ${sub.toFixed(2)}</span>
+                            <button onclick="removePOSTicketItem('${item.product.id}')" class="text-slate-400 hover:text-rose-500"><i class="fa-solid fa-trash"></i></button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('pos-subtotal').innerText = `S/ ${total.toFixed(2)}`;
+            document.getElementById('pos-total').innerText = `S/ ${total.toFixed(2)}`;
+        }
+
+        function removePOSTicketItem(id) {
+            state.posCart = state.posCart.filter(item => item.product.id !== id);
+            renderPOSTicket();
+            validatePOSSale();
+        }
+
+        // Validar si es posible completar la compra prepago
+        function validatePOSSale() {
+            const btn = document.getElementById('btn-confirm-sale');
+            if (state.posCart.length === 0 || !state.selectedPOSStudentId) {
+                btn.disabled = true;
+                btn.className = "w-full bg-slate-300 text-slate-500 font-extrabold py-3 px-4 rounded-xl text-xs transition-all flex items-center justify-center gap-1.5 cursor-not-allowed";
+                return;
+            }
+
+            const student = state.students.find(s => s.id === state.selectedPOSStudentId);
+            const total = state.posCart.reduce((sum, item) => sum + (item.product.price * item.qty), 0);
+
+            // Validar Saldo
+            if (student.balance < total) {
+                btn.disabled = true;
+                btn.className = "w-full bg-rose-200 text-rose-500 border border-rose-300 font-extrabold py-3 px-4 rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-not-allowed";
+                btn.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> Saldo Insuficiente`;
+                return;
+            }
+
+            // Validar límite de gasto diario del recreo
+            if (total > student.restrictions.maxDaily) {
+                btn.disabled = true;
+                btn.className = "w-full bg-amber-200 text-amber-600 border border-amber-300 font-extrabold py-3 px-4 rounded-xl text-xs flex items-center justify-center gap-1.5 cursor-not-allowed";
+                btn.innerHTML = `<i class="fa-solid fa-circle-xmark"></i> Excede Límite Diario (Max S/ ${student.restrictions.maxDaily})`;
+                return;
+            }
+
+            // Permitido
+            btn.disabled = false;
+            btn.className = "w-full bg-orange-500 hover:bg-orange-600 text-white font-extrabold py-3 px-4 rounded-xl text-xs transition-all flex items-center justify-center gap-1.5 shadow-md shadow-orange-500/10";
+            btn.innerHTML = `<i class="fa-solid fa-receipt"></i> Procesar Venta Prepago (S/ ${total.toFixed(2)})`;
+        }
+
+        // Ejecutar Cobro del POS
+        function processPOSSale() {
+            const student = state.students.find(s => s.id === state.selectedPOSStudentId);
+            const total = state.posCart.reduce((sum, item) => sum + (item.product.price * item.qty), 0);
+
+            student.balance -= total;
+            
+            // Crear el log descriptivo de compras para los padres
+            const itemDescs = state.posCart.map(item => `${item.qty} ${item.product.name}`).join(', ');
+            student.consumptionLog.unshift({
+                time: "01:15 PM",
+                desc: `🛍️ Retiró en el recreo: ${itemDescs}. Cobro procesado con validación de foto.`
+            });
+
+            showNotification("Compra Procesada", `Se debitaron S/ ${total.toFixed(2)} de la billetera de ${student.name}.`, "success");
+            
+            // Reiniciar POS
+            resetPOS();
+            renderParentAppAlerts();
+            renderAdminDashboard();
+        }
+
+        function resetPOS() {
+            state.selectedPOSStudentId = null;
+            state.posCart = [];
+            document.getElementById('pos-student-search').value = '';
+            renderPOSStudentProfile();
+            renderPOSTicket();
+            validatePOSSale();
+        }
+
+
+        // Control de Tabs en la Vista Admin
+        function switchAdminModule(moduleName) {
+            document.getElementById('admin-dashboard-module').classList.add('hidden');
+            document.getElementById('admin-recharges-module').classList.add('hidden');
+            document.getElementById('admin-students-module').classList.add('hidden');
+            document.getElementById('admin-menu-module').classList.add('hidden');
+
+            document.getElementById(`admin-${moduleName}-module`).classList.remove('hidden');
+
+            document.querySelectorAll('nav[class*="text-slate-400"] button').forEach(btn => {
+                btn.className = "px-4 py-2.5 rounded-xl text-left flex items-center gap-2 hover:text-white hover:bg-slate-800/30 w-full";
+            });
+
+            // Dar formato al botón activo
+            const activeBtn = document.getElementById(`admin-nav-${moduleName}`);
+            activeBtn.className = "text-white bg-slate-800/80 px-4 py-2.5 rounded-xl text-left flex items-center gap-2 w-full";
+        }
+
+        // MÓDULO 1: Dashboard Financiero Estadísticas
+        function renderAdminDashboard() {
+            // Calcular ingresos de consumo totales hoy (Venta de menú = alumnos con ordenes pagadas + consumos recreo)
+            // Para simplificar la demo, sumaremos los débitos hechos
+            let totalIncome = 0;
+            let emergencyStudents = state.students.filter(s => s.balance < 0);
+            
+            // Total Custodia
+            let totalCustody = state.students.reduce((sum, s) => sum + (s.balance > 0 ? s.balance : 0), 0);
+
+            document.getElementById('admin-stat-custody').innerText = `S/ ${totalCustody.toFixed(2)}`;
+            document.getElementById('admin-stat-emergency').innerText = `${emergencyStudents.length} Alumno${emergencyStudents.length !== 1 ? 's' : ''}`;
+
+            // Renderizar tabla de deudas
+            const table = document.getElementById('admin-emergency-table');
+            table.innerHTML = '';
+
+            if (emergencyStudents.length === 0) {
+                table.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-slate-500">No hay deudas activas de emergencia. ¡Felicidades!</td></tr>`;
+                return;
+            }
+
+            emergencyStudents.forEach(student => {
+                table.innerHTML += `
+                    <tr class="hover:bg-slate-900/50">
+                        <td class="p-2.5 flex items-center gap-2">
+                            <img src="${student.photo}" class="w-7 h-7 rounded-full object-cover">
+                            <div>
+                                <span class="font-bold text-white block">${student.name}</span>
+                                <span class="text-[10px] text-slate-500">${student.classroom}</span>
+                            </div>
+                        </td>
+                        <td class="p-2.5 text-rose-400 font-extrabold">S/ ${student.balance.toFixed(2)}</td>
+                        <td class="p-2.5 text-slate-400">Menú Escolar Lunes</td>
+                        <td class="p-2.5">
+                            <button onclick="sendParentAlert(${student.id})" class="bg-rose-500 hover:bg-rose-600 text-white text-[10px] font-bold px-2 py-1 rounded transition-colors flex items-center gap-1">
+                                <i class="fa-solid fa-paper-plane"></i> Cobrar Padre
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function sendParentAlert(studentId) {
+            const student = state.students.find(s => s.id === studentId);
+            showNotification("Alerta de Cobro", `Se envió notificación de deuda al padre de ${student.name}.`, "success");
+        }
+
+        // MÓDULO 2: Conciliación de Pagos
+        function renderAdminRecharges() {
+            const list = document.getElementById('admin-recharge-list');
+            const pendingCountBadge = document.getElementById('admin-pending-count');
+            list.innerHTML = '';
+
+            let pendings = state.recharges.filter(r => r.status === 'pendiente');
+            pendingCountBadge.innerText = pendings.length;
+
+            if (pendings.length === 0) {
+                list.innerHTML = `
+                    <div class="bg-slate-900 border border-slate-800 p-8 rounded-2xl text-center text-slate-500">
+                        <i class="fa-solid fa-clipboard-check text-3xl text-emerald-500 mb-2"></i>
+                        <p class="text-xs">No hay capturas de pago pendientes de conciliación.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            pendings.forEach(recharge => {
+                const student = state.students.find(s => s.id === recharge.studentId);
+                list.innerHTML += `
+                    <div class="bg-slate-900 border border-slate-800 p-4 rounded-2xl flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                        <div class="flex items-center gap-3">
+                            <div class="bg-orange-500/10 border border-orange-500/20 w-12 h-12 rounded-xl flex items-center justify-center text-orange-500 text-lg">
+                                <i class="fa-solid fa-qrcode"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-extrabold text-xs text-white">Recarga Prepago S/ ${recharge.amount.toFixed(2)}</h4>
+                                <p class="text-[10px] text-slate-400">Enviado por: ${recharge.parentName} para ${student.name}</p>
+                                <span class="text-[9px] text-slate-500">${recharge.date} • Archivo: ${recharge.file}</span>
+                            </div>
+                        </div>
+
+                        <!-- Acciones -->
+                        <div class="flex items-center gap-2 w-full md:w-auto">
+                            <button onclick="approveRecharge(${recharge.id})" class="flex-1 md:flex-none bg-emerald-500 hover:bg-emerald-600 text-white text-[11px] font-extrabold px-3 py-2 rounded-xl transition-colors">
+                                <i class="fa-solid fa-check"></i> Aprobar Carga
+                            </button>
+                            <button onclick="rejectRecharge(${recharge.id})" class="flex-1 md:flex-none bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold px-3 py-2 rounded-xl transition-colors">
+                                Rechazar
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // Acción de aprobación de saldo
+        function approveRecharge(rechargeId) {
+            const recharge = state.recharges.find(r => r.id === rechargeId);
+            const student = state.students.find(s => s.id === recharge.studentId);
+
+            recharge.status = 'aprobado';
+            student.balance += recharge.amount;
+
+            showNotification("Saldo Aprobado", `S/ ${recharge.amount.toFixed(2)} acreditados a ${student.name}.`, "success");
+            
+            // Actualizar vistas
+            renderAdminRecharges();
+            renderAdminDashboard();
+            updateParentAppUI();
+        }
+
+        function rejectRecharge(rechargeId) {
+            const recharge = state.recharges.find(r => r.id === rechargeId);
+            recharge.status = 'rechazado';
+            showNotification("Pago Rechazado", "La captura fue declinada.", "warning");
+            renderAdminRecharges();
+        }
+
+        // MÓDULO 3: Registro de Alumnos
+        function renderAdminStudents() {
+            const list = document.getElementById('admin-students-list');
+            list.innerHTML = '';
+
+            state.students.forEach(student => {
+                list.innerHTML += `
+                    <div class="p-3 bg-slate-900 hover:bg-slate-800/50 text-xs grid grid-cols-12 gap-2 items-center">
+                        <div class="col-span-5 flex items-center gap-2.5">
+                            <img src="${student.photo}" class="w-8 h-8 rounded-full object-cover">
+                            <div>
+                                <h6 class="font-extrabold text-white">${student.name}</h6>
+                                <p class="text-[9.5px] text-slate-500">${student.grade} • PIN: ${student.pin}</p>
+                            </div>
+                        </div>
+                        <div class="col-span-2 text-center text-orange-400 font-extrabold">S/ ${student.balance.toFixed(2)}</div>
+                        <div class="col-span-3 text-center text-slate-400 font-mono tracking-wider">${student.pin}</div>
+                        <div class="col-span-2 text-right">
+                            <button onclick="deleteStudent(${student.id})" class="text-rose-400 hover:text-rose-300"><i class="fa-solid fa-trash-can"></i></button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        // Modales de Alumnos
+        function openAddStudentModal() {
+            document.getElementById('add-student-modal').classList.remove('hidden');
+        }
+        function closeAddStudentModal() {
+            document.getElementById('add-student-modal').classList.add('hidden');
+        }
+
+        function registerNewStudent() {
+            const name = document.getElementById('add-student-name').value;
+            const grade = document.getElementById('add-student-grade').value;
+            const balance = parseFloat(document.getElementById('add-student-balance').value);
+            const photo = document.getElementById('add-student-photo').value;
+            const pin = document.getElementById('add-student-pin').value;
+
+            if (name.trim() === '') {
+                showNotification("Falta Nombre", "Por favor ingresa un nombre válido.", "error");
+                return;
+            }
+
+            state.students.push({
+                id: state.students.length + 1,
+                name: name,
+                grade: grade,
+                classroom: grade,
+                photo: photo,
+                balance: isNaN(balance) ? 0 : balance,
+                pin: pin,
+                restrictions: { Soda: false, Sweet: false, maxDaily: 15 },
+                orders: { Lunes: false, Martes: false, Miercoles: false, Jueves: false, Viernes: false },
+                consumptionLog: [],
+                classroomStatus: "pendiente",
+                cafeteriaStatus: "pendiente",
+                hasOnboarded: true
+            });
+
+            closeAddStudentModal();
+            showNotification("Inscripción Realizada", `${name} fue agregado como comensal escolar.`, "success");
+            renderAdminStudents();
+            renderCafeteriaLine();
+        }
+
+        function deleteStudent(id) {
+            state.students = state.students.filter(s => s.id !== id);
+            showNotification("Alumno Eliminado", "Estudiante dado de baja.", "success");
+            renderAdminStudents();
+            renderCafeteriaLine();
+        }
+
+        // MÓDULO 4: Planificador de Menús
+        function loadFormMenuByDay(day) {
+            const formDay = document.getElementById('form-menu-day');
+            formDay.value = day;
+
+            document.getElementById('form-menu-entrada').value = state.menu[day].entrada;
+            document.getElementById('form-menu-principal').value = state.menu[day].principal;
+            document.getElementById('form-menu-postre').value = state.menu[day].postre;
+
+            // Actualizar vista previa
+            updatePreviewMenu(day);
+        }
+
+        function updatePreviewMenu(day) {
+            document.getElementById('preview-menu-day').innerText = day;
+            document.getElementById('preview-menu-entrada').innerText = state.menu[day].entrada;
+            document.getElementById('preview-menu-principal').innerText = state.menu[day].principal;
+            document.getElementById('preview-menu-postre').innerText = state.menu[day].postre;
+        }
+
+        function saveAdminMenu() {
+            const day = document.getElementById('form-menu-day').value;
+            state.menu[day].entrada = document.getElementById('form-menu-entrada').value;
+            state.menu[day].principal = document.getElementById('form-menu-principal').value;
+            state.menu[day].postre = document.getElementById('form-menu-postre').value;
+
+            showNotification("Menú Actualizado", `El menú de almuerzo del ${day} fue republicado con éxito.`, "success");
+            updatePreviewMenu(day);
+            selectMenuDay(state.currentMenuDay); // Refrescar menú en móvil
+        }
+
+        // Event listener de cambio de día en menú admin
+        function loadFormMenuByDay(day) {
+            updatePreviewMenu(day);
+            document.getElementById('form-menu-entrada').value = state.menu[day].entrada;
+            document.getElementById('form-menu-principal').value = state.menu[day].principal;
+            document.getElementById('form-menu-postre').value = state.menu[day].postre;
+        }
+    </script>
+</body>
+</html>
